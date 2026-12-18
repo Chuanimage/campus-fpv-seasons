@@ -1,0 +1,4 @@
+interface:
+  display_name: "校园 FPV · 四季穿越"
+  short_description: "按校园地图与实景建模，设计穿越机花飞，沿同一航线渐变四季和昼夜"
+  default_prompt: "用 $campus-fpv-seasons 为指定校区制作三维 FPV 短片，保留连续运镜并沿途渐变四季。"

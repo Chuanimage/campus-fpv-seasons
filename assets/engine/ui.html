@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101821">
+<title>__TITLE__</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101821;color:#fff;font:14px system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+#scene{display:block;width:100%;height:100%;touch-action:manipulation}
+button{display:grid;place-items:center;width:44px;height:44px;padding:0;color:inherit;border:0;border-radius:50%;background:transparent;cursor:pointer;touch-action:manipulation;transition:background .2s,transform .2s}
+button:disabled{opacity:.45;cursor:default}
+button svg{display:block;width:22px;height:22px;fill:currentColor;filter:drop-shadow(0 1px 2px #00122255)}
+button:active{transform:scale(.93)}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#fly{position:fixed;inset:43% 0 0;margin:auto;--size:clamp(72px,9vmin,92px);width:var(--size);height:var(--size);border:1px solid #fff9;background:linear-gradient(145deg,#f2fbff3d,#e3f1ff09),#11243445;box-shadow:inset 0 1px 0 #ffffff40,0 8px 32px #0b182937;backdrop-filter:blur(12px) saturate(1.25);-webkit-backdrop-filter:blur(12px) saturate(1.25)}
+#fly svg{width:41%;height:41%}
+@media(hover:hover){
+ button:enabled:hover{background-color:#fff2}
+ #fly:enabled:hover{background-color:#10294172;transform:scale(1.055)}
+}
+#dock{position:fixed;inset:auto 0 0;padding:36px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(transparent,#07152480);transition:opacity .26s;pointer-events:none}
+#controls{display:flex;align-items:center;gap:4px;max-width:980px;margin:0 auto;pointer-events:auto}
+body.idle{cursor:none}
+body.idle #dock{opacity:0}
+body.idle #controls{pointer-events:none}
+#seek{--pct:0%;--track:linear-gradient(90deg,#fff var(--pct),#ffffff59 var(--pct));min-width:20px;flex:1;height:40px;margin:0 10px 0 6px;appearance:none;-webkit-appearance:none;cursor:pointer;background:transparent;touch-action:none}
+#seek::-webkit-slider-runnable-track{height:3px;background:var(--track);border-radius:3px}
+#seek::-moz-range-track{height:3px;background:var(--track);border-radius:3px}
+#seek::-webkit-slider-thumb{appearance:none;width:12px;height:12px;margin-top:-4.5px;border-radius:50%;background:white;box-shadow:0 1px 5px #00162259}
+#seek::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:white;box-shadow:0 1px 5px #00162259}
+#loader{position:fixed;inset:0;margin:auto;width:34px;height:34px;border:2px solid #ffffff40;border-top-color:#fff;border-radius:50%;animation:spin .84s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#error{position:fixed;inset:0;display:flex;gap:16px;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#101821;text-align:center;line-height:1.7;overflow-wrap:anywhere}
+#error span{max-width:36em}
+#error button{width:auto;padding:0 18px;border-radius:24px;border:1px solid #fff7}
+@media(prefers-reduced-motion:reduce){button,#dock{transition:none}}
+@media(max-height:480px){#fly{inset:47% 0 0;--size:55px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="start" d="M5.5 4.4a1.5 1.5 0 0 1 2.28-1.28l12.7 7.6a1.5 1.5 0 0 1 0 2.56l-12.7 7.6a1.5 1.5 0 0 1-2.28-1.28Z"/>
+    <path id="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+    <path id="replay" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" d="M4 10a8.1 8.1 0 1 1 1 7M4 4v6h6"/>
+    <path id="expand" d="M4 10V5h5M15 5h5v5M20 14v5h-5M9 19H4v-5"/>
+    <path id="shrink" d="M9 4v6H3M21 10h-6V4M15 20v-6h6M3 14h6v6"/>
+  </defs>
+</svg>
+<canvas id="scene" aria-label="__TITLE__"></canvas>
+<div id="loader" role="status" aria-label="载入中"></div>
+<button id="fly" hidden aria-label="播放" title="播放（空格）"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#start"/></svg></button>
+<div id="dock" hidden>
+  <div id="controls" role="group" aria-label="播放控制">
+    <button id="flyPause" aria-label="暂停"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#pause"/></svg></button>
+    <input type="range" id="seek" min="0" max="__LENGTH__" step="any" value="0" aria-label="播放进度">
+    <button id="flySound" aria-label="静音"><svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 9h4l5.6-4.6v15.2L7 15H3z"/>
+      <path id="volumeMark" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none" d="M16 8q4 4 0 8M19 5q7 7 0 14"/>
+    </svg></button>
+    <button id="fullscreen" aria-label="全屏" hidden><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><use href="#expand"/></svg></button>
+  </div>
+</div>
+<div id="error" role="alert" hidden><span></span><button onclick="location.reload()">重新载入</button></div>
+<script>
+window.fail=message=>{
+  document.getElementById("loader").hidden=true;
+  const error=document.getElementById("error");
+  error.querySelector("span").textContent=message;
+  error.hidden=false;
+};
+</script>
+<script>
+/*ENGINE*/
+</script>
+</body>
+</html>
