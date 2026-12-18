@@ -1,0 +1,10 @@
+numpy
+scipy
+shapely>=2.1
+mapbox-earcut
+trimesh
+moderngl
+glcontext
+Pillow
+fonttools
+imageio-ffmpeg
