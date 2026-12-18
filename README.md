@@ -8,6 +8,19 @@
 
 [技能说明](SKILL.md) · [校园建模与运镜](references/production.md) · [换季与昼夜](references/seasons.md) · [共青校区案例](references/gongqing.md)
 
+## 做视频前需要什么？
+
+**第一次试用建议先跑练习场。** 安装 Skill 后还要准备本地渲染环境。[完整安装步骤、环境自检与 Sculta 门洞示例](references/setup.md)
+
+| 用途 | 需要准备 |
+| --- | --- |
+| 看示例、看已导出的视频 | 浏览器或播放器 |
+| 试飞、做四季对照 | Windows、Python 3.12、[Python 依赖](requirements.txt)、OpenGL 3.3 显卡驱动、中文字体。FFmpeg 由 imageio-ffmpeg 提供 |
+| 完整导出视频、网页、路线图和 Blender 工程 | 以上环境加 Blender，测试版本为 5.0 |
+| 用 Sculta 新建参数化门廊等构件 | 另装 Node.js ≥ 18、npm、sculta-3d@0.4.7，按示例接入 OBJ |
+
+**原片中 Sculta 做了什么？** 共青校区案例使用 [Sculta](https://github.com/wrong-nebula/sculta) 的命令行工具建模南门、校名石和图书馆门廊，再交给 Python 组装。公开版默认用 Python 建模，练习场和已有模型换季不必安装 Sculta，也不用配置 MCP。第一步自检会列出当前机器缺少的组件。
+
 ## 可以这样用
 
 在 Codex 中打开一个空的制作目录，安装技能后输入以下提示词。
@@ -27,6 +40,7 @@ $root = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { "$HOME\.codex" }
 $skill = Join-Path $root 'skills\campus-fpv-seasons'
 git clone https://github.com/Chuanimage/campus-fpv-seasons.git "$skill"
 python -m pip install -r "$skill\requirements.txt"
+python "$skill\scripts\check_env.py" --preview
 ```
 
 在新会话中用 `$campus-fpv-seasons` 调用。推荐使用独立 Python 环境，并让 Codex 在同一环境中执行。已测试的配置为 Windows、Python 3.12、支持 OpenGL 3.3 的显卡、中文字体与 Blender 5.0。完整导出需要 Blender，若它不在 PATH 中，请通过 `--blender` 指定可执行文件。
